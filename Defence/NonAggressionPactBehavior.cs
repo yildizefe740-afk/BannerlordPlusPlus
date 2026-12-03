@@ -134,10 +134,8 @@ namespace BannerlordPlusPlus
 
         public void ProcessAINAP()
         {
-            Kingdom playerKingdom = Clan.PlayerClan?.Kingdom;
-
             var kingdoms = Kingdom.All
-                .Where(k => k != null && !k.IsEliminated && k != playerKingdom) // Do not create pacts on behalf of the player.
+                .Where(k => k != null && !k.IsEliminated && !k.IsRuledByPlayer()) // Do not create pacts on behalf of the player.
                 .ToList();
 
             for (int i = 0; i < kingdoms.Count; i++)
@@ -170,4 +168,4 @@ namespace BannerlordPlusPlus
             }
         }
     }
-}
+}

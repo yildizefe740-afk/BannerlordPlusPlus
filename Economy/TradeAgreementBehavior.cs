@@ -82,7 +82,8 @@ namespace BannerlordPlusPlus
 
         private void ProcessAITradeAgreements()
 {
-    var kingdoms = Kingdom.All.Where(k => k != null && !k.IsEliminated).ToList();
+    // FIX: never create agreements on behalf of the player's kingdom.
+    var kingdoms = Kingdom.All.Where(k => k != null && !k.IsEliminated && !k.IsRuledByPlayer()).ToList();
     
     for (int i = 0; i < kingdoms.Count; i++)
     {
@@ -114,4 +115,4 @@ namespace BannerlordPlusPlus
     }
 }
 }
-}
+}

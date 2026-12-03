@@ -20,6 +20,9 @@ namespace BannerlordPlusPlus
         public override void SyncData(IDataStore dataStore)
         {
             dataStore.SyncData("BannerlordPlusPlus_DefensivePacts", ref _pacts);
+
+            if (dataStore.IsLoading && _pacts == null)
+                _pacts = new List<DefensivePact>();
         }
 
         public void OnDailyTick()
@@ -40,7 +43,8 @@ namespace BannerlordPlusPlus
             if (faction1 is not Kingdom aggressor || faction2 is not Kingdom defender || _pacts == null)
                 return;
 
-            foreach (var pact in _pacts)
+            // Iterate over a copy: DeclareWarAction below re-enters WarDeclared handlers.
+            foreach (var pact in _pacts.ToList())
             {
                 if (pact == null || !pact.CanCall)
                     continue;
@@ -50,7 +54,12 @@ namespace BannerlordPlusPlus
                     string allyId = (pact.Kingdom1Id == defender.StringId) ? pact.Kingdom2Id : pact.Kingdom1Id;
                     Kingdom ally = Kingdom.All.FirstOrDefault(k => k != null && k.StringId == allyId);
 
-                    if (ally != null && !ally.IsAtWarWith(aggressor))
+                    // FIX: if the aggressor is the pact partner itself, the "ally" is the aggressor.
+                    // Without this check the aggressor declared war on itself.
+                    if (ally == null || ally == aggressor || ally.IsEliminated)
+                        continue;
+
+                    if (!ally.IsAtWarWith(aggressor))
                     {
                         DeclareWarAction.ApplyByDefault(ally, aggressor);
                         pact.IsCalled = true;
@@ -118,7 +127,10 @@ namespace BannerlordPlusPlus
 
         private void ProcessAIDefensivePacts()
         {
-            var kingdoms = Kingdom.All.Where(k => k != null && !k.IsEliminated).ToList();
+            // FIX: never create pacts on behalf of the player's kingdom (player would be dragged into wars).
+            var kingdoms = Kingdom.All
+                .Where(k => k != null && !k.IsEliminated && !k.IsRuledByPlayer())
+                .ToList();
 
             for (int i = 0; i < kingdoms.Count; i++)
             {
@@ -148,4 +160,4 @@ namespace BannerlordPlusPlus
             }
         }
     }
-}
+}

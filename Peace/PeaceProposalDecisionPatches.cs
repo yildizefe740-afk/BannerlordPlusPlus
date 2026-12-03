@@ -15,19 +15,21 @@ namespace BannerlordPlusPlus
             DecisionOutcome possibleOutcome,
             ref float __result)
         {
-            if (!(possibleOutcome is MakePeaceKingdomDecision.MakePeaceDecisionOutcome outcome) ||
-                !outcome.ShouldPeaceBeDeclared)
-            {
+            if (!(possibleOutcome is MakePeaceKingdomDecision.MakePeaceDecisionOutcome outcome))
                 return;
-            }
 
             CustomPeaceBehavior behavior = CustomPeaceBehavior.Instance;
             if (behavior == null || !behavior.HasPendingProposal(__instance))
                 return;
 
-            float normalizedSupport =
-                __result / 200f + behavior.EvaluatePeaceTermsForAi(__instance, clan);
-            __result = MBMath.ClampFloat(normalizedSupport, 0f, 1f);
+            // FIX: previously only the "accept" outcome was normalized and clamped to [0,1] while
+            // "reject" kept its raw vanilla value. Whenever vanilla liked peace even slightly,
+            // accept (>= 0) beat reject (< 0) and harsh terms (execute ruler etc.) never caused a rejection.
+            // Now both outcomes use the same scale and the terms push them in opposite directions.
+            float termsModifier = behavior.EvaluatePeaceTermsForAi(__instance, clan);
+            float normalizedSupport = __result / 200f +
+                                      (outcome.ShouldPeaceBeDeclared ? termsModifier : -termsModifier);
+            __result = MBMath.ClampFloat(normalizedSupport, -1f, 1f);
         }
     }
 

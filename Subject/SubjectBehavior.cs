@@ -86,6 +86,15 @@ namespace BannerlordPlusPlus
             };
 
             _activeSubjects[key] = subject;
+
+            // FIX: a vassal/march may not keep foreign alliances or non-aggression pacts.
+            // (Defensive pacts and trade agreements are already cleaned up by their daily ticks.)
+            if (IsRestrictedSubjectType(type))
+            {
+                Campaign.Current?.GetCampaignBehavior<AllianceBehavior>()?.RemoveAllFor(junior.StringId);
+                NonAggressionPactBehavior.RemoveAllFor(junior.StringId);
+            }
+
             KingdomsUI.Invalidate();
 
             BringSubjectIntoCurrentWars(subject);
@@ -183,8 +192,9 @@ namespace BannerlordPlusPlus
         {
             if (subject == null || senior == null || junior == null) return;
 
-            int juniorSettlements = junior.Settlements.Count;
-            int seniorSettlements = senior.Settlements.Count;
+            // FIX: count only towns and castles; Kingdom.Settlements also contains villages.
+            int juniorSettlements = junior.FortificationCount();
+            int seniorSettlements = senior.FortificationCount();
 
             float delta = 0f;
 
@@ -213,7 +223,8 @@ namespace BannerlordPlusPlus
             if (junior.IsAtWarWith(senior)) return;
             if (subject.LibertyDesire < 100f) return;
 
-            bool isPlayerJunior = Clan.PlayerClan?.Kingdom != null && junior == Clan.PlayerClan.Kingdom;
+            // FIX: only the ruler decides. If the player is just a lord in the junior kingdom, the AI decides.
+            bool isPlayerJunior = junior.IsRuledByPlayer();
 
             if (isPlayerJunior)
             {
@@ -532,4 +543,4 @@ namespace BannerlordPlusPlus
             }
         }
     }
-}
+}

@@ -26,7 +26,9 @@ namespace BannerlordPlusPlus
         public static CustomPeaceBehavior Instance { get; private set; }
 
         private List<PeaceAgreement> _activeTruces = new();
-        private Dictionary<string, string> _reparationTargets = new(); // WinnerId -> LoserId
+        // Key: "WinnerId|LoserId" -> LoserId. (Old saves used WinnerId -> LoserId; both are read.)
+        // FIX: the old key allowed one winner to collect from only one loser at a time.
+        private Dictionary<string, string> _reparationTargets = new();
         private List<PeaceProposalTerms> _pendingProposals = new(); // WinnerId -> LoserId
 
         public CustomPeaceBehavior()
@@ -249,7 +251,8 @@ namespace BannerlordPlusPlus
             {
                 Kingdom reparationsRecipient = isOffer ? target : proposer;
                 Kingdom reparationsPayer = isOffer ? proposer : target;
-                _reparationTargets[reparationsRecipient.StringId] = reparationsPayer.StringId;
+                _reparationTargets[GetReparationKey(reparationsRecipient, reparationsPayer)] =
+                    reparationsPayer.StringId;
             }
 
             if (options.HasFlag(PeaceDealOptions.Subjectize))
@@ -325,9 +328,16 @@ namespace BannerlordPlusPlus
 
         private static bool IsSettlementOwnedBy(Settlement settlement, Kingdom kingdom)
         {
+            // FIX: villages cannot change owner on their own (they follow their town/castle).
             return settlement != null &&
+                   settlement.IsFortification &&
                    kingdom != null &&
                    settlement.OwnerClan?.Kingdom == kingdom;
+        }
+
+        private static string GetReparationKey(Kingdom winner, Kingdom loser)
+        {
+            return $"{winner.StringId}|{loser.StringId}";
         }
 
         private void OnWarDeclared(IFaction faction1, IFaction faction2, DeclareWarAction.DeclareWarDetail detail)
@@ -356,23 +366,25 @@ namespace BannerlordPlusPlus
             ResolveDuePeaceProposals();
             _activeTruces?.RemoveAll(a => a == null || a.IsExpired);
 
-            List<string> winnerIds = _reparationTargets.Keys.ToList();
-            foreach (var winnerId in winnerIds)
+            List<string> reparationKeys = _reparationTargets.Keys.ToList();
+            foreach (var key in reparationKeys)
             {
-                string loserId = _reparationTargets[winnerId];
-                Kingdom winner = Kingdom.All.FirstOrDefault(k => k.StringId == winnerId);
-                Kingdom loser = Kingdom.All.FirstOrDefault(k => k.StringId == loserId);
+                string loserId = _reparationTargets[key];
+                int separator = key.IndexOf('|');
+                string winnerId = separator >= 0 ? key.Substring(0, separator) : key; // old-save format
+                Kingdom winner = Kingdom.All.FirstOrDefault(k => k != null && k.StringId == winnerId);
+                Kingdom loser = Kingdom.All.FirstOrDefault(k => k != null && k.StringId == loserId);
 
                 // Remove the entry if either kingdom no longer exists or is null.
                 if (winner == null || loser == null || winner.IsEliminated || loser.IsEliminated)
                 {
-                    _reparationTargets.Remove(winnerId);
+                    _reparationTargets.Remove(key);
                     continue;
                 }
 
                 if (!HasActiveTruce(winner, loser))
                 {
-                    _reparationTargets.Remove(winnerId);
+                    _reparationTargets.Remove(key);
                     continue;
                 }
 
@@ -540,4 +552,4 @@ namespace BannerlordPlusPlus
             decision.ApplyChosenOutcome(outcome);
         }
     }
-}
+}

@@ -1019,7 +1019,7 @@ namespace BannerlordPlusPlus
             if (_selectedWarKingdom != null)
             {
                 foreach (Settlement settlement in _selectedWarKingdom.Settlements
-                             .Where(item => item != null)
+                             .Where(item => item != null && item.IsFortification) // FIX: no villages
                              .OrderBy(item => item.Name.ToString()))
                 {
                     var settlementVM = new PeaceSettlementVM(this, settlement, true, false);
@@ -1032,7 +1032,7 @@ namespace BannerlordPlusPlus
             if (_playerKingdom != null)
             {
                 foreach (Settlement settlement in _playerKingdom.Settlements
-                             .Where(item => item != null)
+                             .Where(item => item != null && item.IsFortification) // FIX: no villages
                              .OrderBy(item => item.Name.ToString()))
                 {
                     var settlementVM = new PeaceSettlementVM(this, settlement, false, false);
@@ -1140,7 +1140,13 @@ namespace BannerlordPlusPlus
                         return;
                     }
 
-                    allianceBehavior.AddAlliance(new Alliance(_playerKingdom, target));
+                    // FIX: AddAlliance can refuse (e.g. subject rules); don't report success then.
+                    if (!allianceBehavior.AddAlliance(new Alliance(_playerKingdom, target)))
+                    {
+                        StatusMessage = "The alliance could not be created.";
+                        ShowProposalResult("Agreement unavailable", StatusMessage);
+                        return;
+                    }
                     break;
 
                 case DiplomacyEvaluator.ProposalType.TradeAgreement:

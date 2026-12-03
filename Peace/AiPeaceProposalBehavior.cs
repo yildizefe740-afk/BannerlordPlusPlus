@@ -37,7 +37,10 @@ namespace BannerlordPlusPlus
                     kingdom.RulingClan != null)
                 .OrderBy(kingdom => kingdom.StringId, StringComparer.Ordinal)
                 .ToArray();
+            // FIX: only exclude the player's kingdom if the player actually rules it.
             Kingdom playerKingdom = Clan.PlayerClan?.Kingdom;
+            if (playerKingdom != null && !playerKingdom.IsRuledByPlayer())
+                playerKingdom = null;
             double currentDay = CampaignTime.Now.ToDays;
 
             for (int firstIndex = 0; firstIndex < kingdoms.Length; firstIndex++)

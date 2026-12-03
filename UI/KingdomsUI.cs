@@ -200,10 +200,17 @@ namespace BannerlordPlusPlus
             if (playerKingdom == null)
                 return s;
 
+            // FIX: mod alliances were never highlighted (only vanilla AlliedKingdoms was checked).
+            // Static instance: this runs inside the Kingdom.Color getter, keep it cheap and load-safe.
+            AllianceBehavior allianceBehavior = AllianceBehavior.Instance;
+
             foreach (Kingdom k in Kingdom.All.ToList())
             {
                 if (k == null || k == playerKingdom || k.IsEliminated)
                     continue;
+
+                if (allianceBehavior != null && allianceBehavior.HasAlliance(playerKingdom, k))
+                    s.Highlighted.Add(k);
 
                 if (playerKingdom.AlliedKingdoms != null &&
                     playerKingdom.AlliedKingdoms.Any(allied => allied == k))
@@ -301,4 +308,4 @@ namespace BannerlordPlusPlus
             }
         }
     }
-}
+}

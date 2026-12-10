@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
+using TaleWorlds.Localization; 
 
 namespace BannerlordPlusPlus
 {
@@ -76,12 +77,42 @@ namespace BannerlordPlusPlus
                 _hordes?.Remove(kingdom.StringId);
         }
 
-        private Kingdom CreateHordeKingdom(Clan founder)
-        {
-            // TODO: check the exact signature of KingdomManager.CreateKingdom(...) in dnSpy.
-            // Do not go through vanilla's kingdom-creation flow, it requires a fief.
-            return null;
-        }
+       private Kingdom CreateHordeKingdom(Clan founder)
+{
+    if (founder?.Leader == null || founder.Culture == null)
+        return null;
+
+    TextObject name = new TextObject("{CLAN_NAME} Horde");
+    name.SetTextVariable("CLAN_NAME", founder.Name);
+
+    TextObject informalName = new TextObject("{CLAN_NAME}");
+    informalName.SetTextVariable("CLAN_NAME", founder.Name);
+
+    TextObject encyclopediaTitle = new TextObject("Horde of {CLAN_NAME}");
+    encyclopediaTitle.SetTextVariable("CLAN_NAME", founder.Name);
+
+    // Let vanilla fill the encyclopedia text and ruler title (null = default).
+    Campaign.Current.KingdomManager.CreateKingdom(
+        name,
+        informalName,
+        founder.Culture,
+        founder,
+        initialPolicies: null,
+        encyclopediaText: null,
+        encyclopediaTitle: encyclopediaTitle,
+        encyclopediaRulerTitle: null);
+
+    // CreateKingdom returns void; ApplyByCreateKingdom has already put the founder into the new kingdom.
+    Kingdom created = founder.Kingdom;
+    if (created == null || created.RulingClan != founder)
+    {
+        InformationManager.DisplayMessage(new InformationMessage(
+            "Horde could not be created.", Colors.Red));
+        return null;
+    }
+
+    return created;
+}
 
         private void OnKingdomDestroyed(Kingdom kingdom)
         {

@@ -9,7 +9,7 @@ namespace BannerlordPlusPlus
     public partial class HordeBehavior : CampaignBehaviorBase
     {
 
-        private const float SackProsperityLoss = 0.20f;
+        private const float SackProsperityLoss = 0.80f;
         private const float GoldPerProsperity = 2f;
         private const float InfluencePerProsperity = 0.02f;
             public const int RequiredClanTier = 4;

@@ -53,5 +53,17 @@ namespace BannerlordPlusPlus
             }
             return false;
         }
+
+         // Horde: the siege camp is ready the moment the siege starts → no waiting, assault opens immediately.
+        [HarmonyPatch(typeof(BesiegerCamp), "PreparationProgress", MethodType.Getter)]
+        internal static class HordeInstantSiegePatch
+        {
+            private static void Postfix(BesiegerCamp __instance, ref float __result)
+            {
+                if (__instance?.LeaderParty?.MapFaction is Kingdom kingdom && kingdom.IsHorde())
+                 __result = 1f;
+            }
+        }
+
     }
 }

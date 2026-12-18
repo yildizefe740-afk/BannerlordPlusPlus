@@ -16,7 +16,7 @@ namespace BannerlordPlusPlus
         }
 
        // Balance knobs: tune these during the weekend test
-private const float SackProsperityLoss = 0.20f;   // city loses 20% of its prosperity
+private const float SackProsperityLoss = 0.80f;   // city loses 20% of its prosperity
 private const float GoldPerProsperity = 2f;       // gold per prosperity point lost
 private const float InfluencePerProsperity = 0.02f;
 

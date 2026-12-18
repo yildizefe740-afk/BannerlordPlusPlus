@@ -16,7 +16,7 @@ namespace BannerlordPlusPlus
         }
 
        // Balance knobs: tune these during the weekend test
-private const float SackProsperityLoss = 0.80f;   // city loses 20% of its prosperity
+private const float SackProsperityLoss = 0.80f;   // city loses 80% of its prosperity
 private const float GoldPerProsperity = 2f;       // gold per prosperity point lost
 private const float InfluencePerProsperity = 0.02f;
 
@@ -34,7 +34,7 @@ private const float InfluencePerProsperity = 0.02f;
             int gold = (int)(lostProsperity * GoldPerProsperity);
             float influence = lostProsperity * InfluencePerProsperity;
 
-            town.Prosperity -= lostProsperity;                 // the city keeps 80%
+            town.Prosperity -= lostProsperity;                 // the city keeps 20%
             GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, gold);
             ChangeClanInfluenceAction.Apply(Clan.PlayerClan, influence);
 

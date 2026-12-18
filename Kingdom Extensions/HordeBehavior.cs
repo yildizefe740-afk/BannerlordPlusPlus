@@ -6,9 +6,13 @@ using TaleWorlds.Localization;
 
 namespace BannerlordPlusPlus
 {
-    public class HordeBehavior : CampaignBehaviorBase
+    public partial class HordeBehavior : CampaignBehaviorBase
     {
-        public const int RequiredClanTier = 4;
+
+        private const float SackProsperityLoss = 0.20f;
+        private const float GoldPerProsperity = 2f;
+        private const float InfluencePerProsperity = 0.02f;
+            public const int RequiredClanTier = 4;
 
         public static HordeBehavior Instance { get; private set; }
 

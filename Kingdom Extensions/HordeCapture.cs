@@ -16,15 +16,6 @@ namespace BannerlordPlusPlus
         // Dictionary<string, string> is already registered in SaveDefiner.
         private Dictionary<string, string> _pendingReturns = new();
 
-        // ── ADD TO RegisterEvents ──
-        //   CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
-        //   CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, OnSettlementLeft);
-        //   CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, ProcessPendingReturns);
-
-        // ── ADD TO SyncData ──
-        //   dataStore.SyncData("BannerlordPlusPlus_HordePendingReturns", ref _pendingReturns);
-        //   if (dataStore.IsLoading && _pendingReturns == null) _pendingReturns = new Dictionary<string, string>();
-
         private void OnSettlementOwnerChanged(
             Settlement settlement,
             bool openToClaim,
@@ -157,8 +148,9 @@ namespace BannerlordPlusPlus
         public int Sack(Settlement settlement)
         {
             Town town = settlement?.Town;                      // villages have no Town → null
-            if (town == null || !Clan.PlayerClan.Kingdom.IsHorde())
-            return 0;
+            if (town == null || Clan.PlayerClan?.Kingdom == null ||
+                !Clan.PlayerClan.Kingdom.IsHorde())
+                return 0;
 
             float lostProsperity = town.Prosperity * SackProsperityLoss;
             int gold = (int)(lostProsperity * GoldPerProsperity);

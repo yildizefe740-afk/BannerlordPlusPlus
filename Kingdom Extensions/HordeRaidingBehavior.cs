@@ -27,8 +27,9 @@ private const float InfluencePerProsperity = 0.02f;
         public int Sack(Settlement settlement)
         {
             Town town = settlement?.Town;                      // villages have no Town → null
-            if (town == null || !Clan.PlayerClan.Kingdom.IsHorde())
-            return 0;
+            if (town == null || Clan.PlayerClan?.Kingdom == null ||
+                !Clan.PlayerClan.Kingdom.IsHorde())
+                return 0;
 
             float lostProsperity = town.Prosperity * SackProsperityLoss;
             int gold = (int)(lostProsperity * GoldPerProsperity);

@@ -28,6 +28,9 @@ namespace BannerlordPlusPlus
         public override void RegisterEvents()
         {
             CampaignEvents.KingdomDestroyedEvent.AddNonSerializedListener(this, OnKingdomDestroyed);
+            CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
+            CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, OnSettlementLeft);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, ProcessPendingReturns);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -35,6 +38,10 @@ namespace BannerlordPlusPlus
             dataStore.SyncData("BannerlordPlusPlus_Hordes", ref _hordes);
             if (dataStore.IsLoading && _hordes == null)
                 _hordes = new Dictionary<string, double>();
+
+            dataStore.SyncData("BannerlordPlusPlus_HordePendingReturns", ref _pendingReturns);
+            if (dataStore.IsLoading && _pendingReturns == null)
+                _pendingReturns = new Dictionary<string, string>();
         }
 
         public bool IsHorde(Kingdom kingdom)

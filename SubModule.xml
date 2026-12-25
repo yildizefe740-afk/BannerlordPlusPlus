@@ -2,7 +2,7 @@
 <Module>
   <Id value="BannerlordPlusPlus"/>
   <Name value="BannerlordPlusPlus"/>
-  <Version value="v1.1.1"/>
+  <Version value="v1.2.0"/>
   <SingleplayerModule value="true"/>
   <MultiplayerModule value="false"/>
   <DependedModules>
